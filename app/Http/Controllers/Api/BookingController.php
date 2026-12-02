@@ -29,7 +29,7 @@ class BookingController extends Controller
                     'pickup_status'  => $booking->pickup_status,
                     'created_at'     => $booking->created_at,
                     'schedule' => [
-                        'departure_date' => $booking->schedule->departure_date,
+                        'departure_date' => $booking->schedule->departure_date->format('Y-m-d'),
                         'departure_time' => $booking->schedule->departure_time,
                         'route' => [
                             'origin'      => $booking->schedule->route->origin ?? $booking->schedule->route->origin_name ?? '-',
@@ -201,10 +201,49 @@ class BookingController extends Controller
             'pickup_status' => 'required|in:waiting,driver_assigned,on_the_way,arrived,picked_up,completed,cancelled',
         ]);
 
-        Booking::findOrFail($id)->update([
-            'pickup_status' => $request->pickup_status,
+        $booking = Booking::findOrFail($id);
+        $booking->update(['pickup_status' => $request->pickup_status]);
+
+        // Catat log
+        \App\Models\PickupStatusLog::create([
+            'booking_id' => $booking->id,
+            'user_id'    => $request->user()->id,
+            'status'     => $request->pickup_status,
+            'note'       => $request->note ?? "Status diubah oleh Driver",
         ]);
 
         return response()->json(['message' => 'Status updated']);
+    }
+
+    public function updateScheduleStatus(Request $request, $scheduleId)
+    {
+        $request->validate([
+            'pickup_status' => 'required|in:on_the_way,arrived,picked_up,completed,cancelled',
+            'note'          => 'nullable|string',
+        ]);
+
+        $user = $request->user();
+
+        // Update semua booking di jadwal ini milik operator driver
+        $bookings = \App\Models\Booking::where('schedule_id', $scheduleId)
+            ->whereIn('payment_status', ['pending', 'paid'])
+            ->get();
+
+        foreach ($bookings as $booking) {
+            $booking->update(['pickup_status' => $request->pickup_status]);
+
+            // Catat log
+            \App\Models\PickupStatusLog::create([
+                'booking_id' => $booking->id,
+                'user_id'    => $user->id,
+                'status'     => $request->pickup_status,
+                'note'       => $request->note ?? "Status diubah oleh Driver: {$user->name}",
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Status perjalanan diperbarui',
+            'updated' => $bookings->count(),
+        ]);
     }
 }

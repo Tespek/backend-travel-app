@@ -15,6 +15,9 @@ use App\Http\Controllers\Api\PaymentController;
 */
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+
 
 Route::get('/cities', [CityController::class, 'index']);
 Route::get('/schedules/search', [ScheduleController::class, 'search']);
@@ -60,6 +63,8 @@ Route::middleware('auth:sanctum')->group(function () {
             return response()->json(['message' => 'Halo Driver, ini dashboard kamu!']);
         });
     });
+    Route::patch('/driver/schedule/{scheduleId}/status', [BookingController::class, 'updateScheduleStatus']);
+
 
     // Contoh Route Khusus Admin Travel
     Route::middleware('role:admin_travel')->prefix('admin-travel')->group(function () {

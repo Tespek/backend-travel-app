@@ -109,7 +109,7 @@ class ScheduleController extends Controller
     {
         $this->authorizeSchedule($schedule);
 
-        if ($schedule->bookings()->whereIn('status', ['pending', 'confirmed'])->exists()) {
+        if ($schedule->bookings()->whereNotIn('pickup_status', ['completed', 'cancelled'])->exists()) {
             return redirect()->route('admin-travel.schedules.index')
                 ->with('error', 'Jadwal tidak bisa dihapus karena masih ada pemesanan aktif.');
         }

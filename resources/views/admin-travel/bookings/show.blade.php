@@ -174,7 +174,8 @@
                     <div>
                         <p class="text-slate-400">Waktu Keberangkatan:</p>
                         <p class="font-bold text-blue-700 mt-0.5">
-                            {{ \Carbon\Carbon::parse($booking->schedule->departure_time)->isoFormat('dddd, D MMMM Y · HH:mm') }} WIB
+                            {{ \Carbon\Carbon::parse($booking->schedule->departure_date)->locale('id')->isoFormat('dddd, D MMMM Y') }} · {{ \Carbon\Carbon::parse($booking->schedule->departure_time)->format('H:i') }} WIB
+
                         </p>
                     </div>
                     <div>

@@ -85,7 +85,7 @@
                                 <span>{{ $b->schedule->route->destination_name ?? '-' }}</span>
                             </div>
                             <p class="text-xs text-blue-600 font-medium mt-0.5">
-                                {{ \Carbon\Carbon::parse($b->schedule->departure_time)->isoFormat('D MMM Y · HH:mm') }} WIB
+                                {{ \Carbon\Carbon::parse($b->schedule->departure_date)->locale('id')->isoFormat('D MMM Y') }} · {{ \Carbon\Carbon::parse($b->schedule->departure_time)->format('HH:mm') }} WIB
                             </p>
                         </td>
                         <td class="px-6 py-4">
